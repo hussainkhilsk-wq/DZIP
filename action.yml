@@ -1,0 +1,55 @@
+
+name: DZIP - Universal Archive Extractor
+description: Extract ZIP, TAR, GZIP, RAR, 7Z and other archives in GitHub Actions
+author: DZIP
+
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  source:
+    description: Archive file or glob pattern
+    required: false
+    default: '**/*.{zip,tar,gz,tgz,rar,7z,bz2,xz}'
+
+  destination:
+    description: Extraction destination directory
+    required: false
+    default: './extracted'
+
+  overwrite:
+    description: Overwrite existing files
+    required: false
+    default: 'false'
+
+  delete-archive:
+    description: Delete archives after successful extraction
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
+    - name: Install 7-Zip
+      shell: bash
+      run: |
+        if ! command -v 7zz >/dev/null 2>&1 && \
+           ! command -v 7z >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y 7zip
+        fi
+
+    - name: Extract archives with DZIP
+      shell: bash
+      env:
+        DZIP_SOURCE: ${{ inputs.source }}
+        DZIP_DESTINATION: ${{ inputs.destination }}
+        DZIP_OVERWRITE: ${{ inputs.overwrite }}
+        DZIP_DELETE_ARCHIVE: ${{ inputs.delete-archive }}
+      run: python "${{ github.action_path }}/extract.py"
