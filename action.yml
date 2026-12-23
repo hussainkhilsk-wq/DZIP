@@ -1,5 +1,5 @@
 
-name: DZIP - Universal Archive Extractor
+name: DZIP
 description: Extract ZIP, TAR, GZIP, RAR, 7Z and other archives in GitHub Actions
 author: DZIP
 
@@ -11,7 +11,7 @@ inputs:
   source:
     description: Archive file or glob pattern
     required: false
-    default: '**/*.{zip,tar,gz,tgz,rar,7z,bz2,xz}'
+    default: '**/*'
 
   destination:
     description: Extraction destination directory

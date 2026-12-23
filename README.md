@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Extract archives
-        uses: YOUR-USERNAME/DZIP@v1
+        uses: hussainkhilsk-wq/DZIP@v1
         with:
           source: '**/*'
           destination: './extracted'
