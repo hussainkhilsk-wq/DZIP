@@ -117,10 +117,11 @@ def extract_7zip(archive: Path, destination: Path) -> None:
         raise RuntimeError("7-Zip executable not found")
 
     destination.mkdir(parents=True, exist_ok=True)
+    archive_path = archive.resolve()
 
     # Inspect archive entries before extraction.
     listing = subprocess.run(
-        [executable, "l", "-slt", str(archive.resolve())],
+        [executable, "l", "-slt", str(archive_path)],
         capture_output=True,
         text=True,
         check=True
@@ -129,13 +130,13 @@ def extract_7zip(archive: Path, destination: Path) -> None:
     for line in listing.stdout.splitlines():
         if line.startswith("Path = "):
             name = line[7:]
-            if name and name != str(archive):
+            if name and name != str(archive_path):
                 safe_path(destination, name)
 
     command = [
         executable,
         "x",
-        str(archive.resolve()),
+        str(archive_path),
         f"-o{destination.resolve()}",
         "-y",
         "-aoa" if OVERWRITE else "-aos"
