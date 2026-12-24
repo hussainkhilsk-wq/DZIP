@@ -207,8 +207,9 @@ class DZIPTests(unittest.TestCase):
         }
 
         with patch.dict(os.environ, environment, clear=False):
-            with self.assertRaises(SystemExit) as exit_error:
-                extract.main()
+            with patch("builtins.print"):
+                with self.assertRaises(SystemExit) as exit_error:
+                    extract.main()
 
         self.assertEqual(exit_error.exception.code, 1)
         self.assertEqual(
