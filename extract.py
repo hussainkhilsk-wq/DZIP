@@ -10,11 +10,13 @@ import bz2
 import lzma
 import subprocess
 from pathlib import Path
+from typing import Literal
 
 SOURCE = os.environ.get("DZIP_SOURCE", "**/*")
 DESTINATION = Path(os.environ.get("DZIP_DESTINATION", "./extracted"))
 OVERWRITE = os.environ.get("DZIP_OVERWRITE", "false").lower() == "true"
 DELETE_ARCHIVE = os.environ.get("DZIP_DELETE_ARCHIVE", "false").lower() == "true"
+ArchiveFormat = Literal["zip", "tar", "compressed", "7zip"]
 
 EXTENSIONS = {
     ".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz",
@@ -22,11 +24,11 @@ EXTENSIONS = {
 }
 
 
-def log(message):
+def log(message: str) -> None:
     print(f"[DZIP] {message}", flush=True)
 
 
-def safe_path(base, name):
+def safe_path(base: Path, name: str) -> Path:
     base = base.resolve()
     target = (base / name).resolve()
 
@@ -36,7 +38,7 @@ def safe_path(base, name):
     return target
 
 
-def extract_zip(archive, destination):
+def extract_zip(archive: Path, destination: Path) -> None:
     with zipfile.ZipFile(archive) as z:
         for item in z.infolist():
             target = safe_path(destination, item.filename)
@@ -59,7 +61,7 @@ def extract_zip(archive, destination):
                 shutil.copyfileobj(src, dst)
 
 
-def extract_tar(archive, destination):
+def extract_tar(archive: Path, destination: Path) -> None:
     with tarfile.open(archive, "r:*") as tar:
         members = tar.getmembers()
 
@@ -81,7 +83,7 @@ def extract_tar(archive, destination):
             tar.extract(item, destination, filter="data")
 
 
-def extract_compressed(archive, destination):
+def extract_compressed(archive: Path, destination: Path) -> None:
     name = archive.name.lower()
 
     if name.endswith(".gz"):
@@ -108,7 +110,7 @@ def extract_compressed(archive, destination):
         shutil.copyfileobj(src, dst)
 
 
-def extract_7zip(archive, destination):
+def extract_7zip(archive: Path, destination: Path) -> None:
     executable = shutil.which("7zz") or shutil.which("7z")
 
     if not executable:
@@ -142,7 +144,7 @@ def extract_7zip(archive, destination):
     subprocess.run(command, check=True)
 
 
-def detect_format(archive):
+def detect_format(archive: Path) -> ArchiveFormat:
     name = archive.name.lower()
 
     if name.endswith(".zip"):
@@ -177,7 +179,7 @@ def detect_format(archive):
     raise ValueError(f"Unknown archive format: {archive.name}")
 
 
-def extract(archive):
+def extract(archive: Path) -> None:
     archive = Path(archive)
     fmt = detect_format(archive)
 
@@ -200,8 +202,8 @@ def extract(archive):
     log(f"Completed: {archive}")
 
 
-def main():
-    archives = []
+def main() -> None:
+    archives: list[Path] = []
 
     for item in glob.glob(SOURCE, recursive=True):
         path = Path(item)
@@ -222,7 +224,7 @@ def main():
         return
 
     successes = 0
-    failures = []
+    failures: list[tuple[Path, Exception]] = []
 
     for archive in archives:
         try:
