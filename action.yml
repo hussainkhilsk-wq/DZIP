@@ -1,7 +1,7 @@
 
 name: DZIP
 description: Extract ZIP, TAR, GZIP, RAR, 7Z and other archives in GitHub Actions
-author: DZIP
+author: hussainkhilsk-wq
 
 branding:
   icon: package
