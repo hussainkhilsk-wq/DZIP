@@ -15,7 +15,7 @@ inputs:
 
   destination:
     description: Extraction destination directory
-    required: false
+    required: true
     default: './extracted'
 
   overwrite:
