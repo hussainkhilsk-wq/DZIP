@@ -38,14 +38,24 @@ jobs:
           PY
 
       - name: Extract ZIP with DZIP
+        id: zip-extract
         uses: ./
         with:
           source: ./test-archives/sample.zip
           destination: ./zip-output
+          max-files: '5'
+          max-uncompressed-size: '1024'
 
       - name: Verify ZIP extraction and 7-Zip setup
+        env:
+          ARCHIVES_FOUND: ${{ steps.zip-extract.outputs.archives-found }}
+          ARCHIVES_EXTRACTED: ${{ steps.zip-extract.outputs.archives-extracted }}
+          FILES_EXTRACTED: ${{ steps.zip-extract.outputs.files-extracted }}
         run: |
           test "$(cat zip-output/input.txt)" = "DZIP integration test"
+          test "$ARCHIVES_FOUND" = "1"
+          test "$ARCHIVES_EXTRACTED" = "1"
+          test "$FILES_EXTRACTED" = "1"
           command -v 7zz >/dev/null 2>&1 || command -v 7z >/dev/null 2>&1
 
       - name: Create a 7-Zip fixture
@@ -63,10 +73,17 @@ jobs:
           "$seven_zip" a sample.7z input.txt
 
       - name: Extract 7-Zip archive with DZIP
+        id: seven-zip-extract
         uses: ./
         with:
           source: ./test-archives/sample.7z
           destination: ./7zip-output
+          max-files: '5'
+          max-uncompressed-size: '1024'
 
       - name: Verify 7-Zip extraction
-        run: test "$(cat 7zip-output/input.txt)" = "DZIP integration test"
+        env:
+          FILES_EXTRACTED: ${{ steps.seven-zip-extract.outputs.files-extracted }}
+        run: |
+          test "$(cat 7zip-output/input.txt)" = "DZIP integration test"
+          test "$FILES_EXTRACTED" = "1"
