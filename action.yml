@@ -7,6 +7,17 @@ branding:
   icon: package
   color: blue
 
+outputs:
+  archives-found:
+    description: Number of supported archives found
+    value: ${{ steps.extract.outputs.archives-found }}
+  archives-extracted:
+    description: Number of archives extracted successfully
+    value: ${{ steps.extract.outputs.archives-extracted }}
+  files-extracted:
+    description: Number of files extracted successfully
+    value: ${{ steps.extract.outputs.files-extracted }}
+
 inputs:
   source:
     description: Archive file or glob pattern
@@ -27,6 +38,21 @@ inputs:
     description: Delete archives after successful extraction
     required: false
     default: 'false'
+
+  fail-on-no-archives:
+    description: Fail when the source pattern finds no supported archives
+    required: false
+    default: 'false'
+
+  max-files:
+    description: Maximum files extracted from each archive; 0 means unlimited
+    required: false
+    default: '0'
+
+  max-uncompressed-size:
+    description: Maximum uncompressed bytes extracted from each archive; 0 means unlimited
+    required: false
+    default: '0'
 
 runs:
   using: composite
@@ -52,4 +78,8 @@ runs:
         DZIP_DESTINATION: ${{ inputs.destination }}
         DZIP_OVERWRITE: ${{ inputs.overwrite }}
         DZIP_DELETE_ARCHIVE: ${{ inputs.delete-archive }}
+        DZIP_FAIL_ON_NO_ARCHIVES: ${{ inputs.fail-on-no-archives }}
+        DZIP_MAX_FILES: ${{ inputs.max-files }}
+        DZIP_MAX_UNCOMPRESSED_SIZE: ${{ inputs.max-uncompressed-size }}
+      id: extract
       run: python "${{ github.action_path }}/extract.py"

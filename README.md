@@ -13,6 +13,9 @@ Extract ZIP, TAR, GZIP, BZIP2, XZ, RAR and 7Z archives.
 - Overwrite control
 - Optional archive deletion
 - Path traversal protection
+- Per-archive file-count and uncompressed-size limits
+- GitHub Action outputs for archive and file counts
+- Optional failure when no archives match
 - No paid APIs
 
 ## Usage
@@ -32,13 +35,34 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Extract archives
+        id: extract
         uses: hussainkhilsk-wq/DZIP@v1
         with:
           source: '**/*'
           destination: './extracted'
           overwrite: 'false'
           delete-archive: 'false'
+          max-files: '1000'
+          max-uncompressed-size: '104857600'
+          fail-on-no-archives: 'true'
 ```
+
+The limits apply to each archive independently. Set either limit to `0` to leave
+it unlimited. `max-files` counts regular files; `max-uncompressed-size` is
+measured in bytes and checked against archive metadata before extraction. DZIP
+also enforces the size limit while streaming ZIP, TAR, GZIP, BZIP2, and XZ data.
+
+Use the action outputs in later steps:
+
+```yaml
+- name: Report extraction results
+  run: |
+    echo "Archives found: ${{ steps.extract.outputs.archives-found }}"
+    echo "Archives extracted: ${{ steps.extract.outputs.archives-extracted }}"
+    echo "Files extracted: ${{ steps.extract.outputs.files-extracted }}"
+```
+
+Give the extraction step an `id: extract` to reference these outputs.
 
 ## Supported formats
 
@@ -65,6 +89,17 @@ RAR and 7Z require the 7-Zip command-line tool.
 | destination | ./extracted | Output folder |
 | overwrite | false | Replace existing files |
 | delete-archive | false | Delete after successful extraction |
+| fail-on-no-archives | false | Fail if no supported archives match |
+| max-files | 0 | Maximum files per archive; 0 means unlimited |
+| max-uncompressed-size | 0 | Maximum uncompressed bytes per archive; 0 means unlimited |
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| archives-found | Number of supported archives discovered |
+| archives-extracted | Number of archives extracted successfully |
+| files-extracted | Number of files extracted from successful archives |
 
 ## Development
 
